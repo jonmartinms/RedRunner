@@ -31,6 +31,11 @@ namespace RedRunner
             {
                 new GameObject("XboxAchievementManager").AddComponent<XboxAchievementManager>();
             }
+
+            if (XboxStatsManager.Instance == null)
+            {
+                new GameObject("XboxStatsManager").AddComponent<XboxStatsManager>();
+            }
 #endif
         }
     }
