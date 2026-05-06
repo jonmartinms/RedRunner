@@ -1,6 +1,8 @@
 {
   "version": "1.0",
-  "components": [ 
-    "Microsoft.VisualStudio.Workload.ManagedGame"
+  "components": [
+    "Microsoft.VisualStudio.Component.CoreEditor",
+    "Microsoft.VisualStudio.Workload.ManagedGame",
+    "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
   ]
-} 
+}

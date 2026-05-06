@@ -1,0 +1,32 @@
+using UnityEngine;
+
+namespace RedRunner
+{
+    /// <summary>
+    /// Bootstraps the GDK runtime and Xbox sign-in on game start.
+    /// Attach to a GameObject in the first scene.
+    /// </summary>
+    public sealed class XboxBootstrap : MonoBehaviour
+    {
+        private async void Start()
+        {
+#if MICROSOFT_GDK_SUPPORT
+            if (XboxManager.Instance == null)
+            {
+                new GameObject("XboxManager").AddComponent<XboxManager>();
+            }
+
+            if (!GDKGameRuntime.Initialized)
+            {
+                GDKGameRuntime.TryInitialize();
+            }
+
+            // Wait one frame to ensure GDKGameRuntime.Start() has begun
+            // the dispatch loop (Awaitables must be awaited to be driven).
+            await Awaitable.NextFrameAsync();
+
+            XboxManager.Instance.InitializeAndAddUser();
+#endif
+        }
+    }
+}
