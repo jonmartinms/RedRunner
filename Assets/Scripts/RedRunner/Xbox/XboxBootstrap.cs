@@ -26,6 +26,11 @@ namespace RedRunner
             await Awaitable.NextFrameAsync();
 
             XboxManager.Instance.InitializeAndAddUser();
+
+            if (XboxAchievementManager.Instance == null)
+            {
+                new GameObject("XboxAchievementManager").AddComponent<XboxAchievementManager>();
+            }
 #endif
         }
     }
