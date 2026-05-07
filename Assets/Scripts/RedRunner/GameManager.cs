@@ -206,6 +206,14 @@ namespace RedRunner
             SaveGame.Save<int>("coin", m_Coin.Value);
             SaveGame.Save<float>("lastScore", m_Score);
             SaveGame.Save<float>("highScore", m_HighScore);
+
+#if MICROSOFT_GDK_SUPPORT
+            // Sync local saves to cloud after writing
+            if (XboxCloudSaveManager.Instance != null && XboxCloudSaveManager.Instance.IsReady)
+            {
+                XboxCloudSaveManager.Instance.SyncToCloud();
+            }
+#endif
         }
 
         public void ExitGame()

@@ -36,6 +36,23 @@ namespace RedRunner
             {
                 new GameObject("XboxStatsManager").AddComponent<XboxStatsManager>();
             }
+
+            if (XboxCloudSaveManager.Instance == null)
+            {
+                new GameObject("XboxCloudSaveManager").AddComponent<XboxCloudSaveManager>();
+            }
+
+            // Initialize cloud saves after sign-in completes
+            XboxManager.Instance.UserSignedIn += _ =>
+            {
+                XboxCloudSaveManager.Instance.Initialize();
+            };
+
+            // If already signed in (e.g., silent sign-in completed), init now
+            if (XboxManager.Instance.IsSignedIn)
+            {
+                XboxCloudSaveManager.Instance.Initialize();
+            }
 #endif
         }
     }
