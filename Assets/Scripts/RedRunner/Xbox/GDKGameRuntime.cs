@@ -59,6 +59,35 @@ namespace RedRunner
 #endif
         }
 
+        private void OnEnable()
+        {
+            Application.focusChanged += OnFocusChanged;
+        }
+
+        private void OnDisable()
+        {
+            Application.focusChanged -= OnFocusChanged;
+        }
+
+        private void OnFocusChanged(bool hasFocus)
+        {
+#if MICROSOFT_GDK_SUPPORT
+            if (!hasFocus)
+            {
+                // App is being suspended or user switched away — flush saves
+                Debug.Log("[GDK Lifecycle] App lost focus — syncing saves.");
+                if (XboxCloudSaveManager.Instance != null && XboxCloudSaveManager.Instance.IsReady)
+                {
+                    XboxCloudSaveManager.Instance.SyncToCloud();
+                }
+            }
+            else
+            {
+                Debug.Log("[GDK Lifecycle] App regained focus.");
+            }
+#endif
+        }
+
         private void OnApplicationQuit()
         {
 #if MICROSOFT_GDK_SUPPORT
