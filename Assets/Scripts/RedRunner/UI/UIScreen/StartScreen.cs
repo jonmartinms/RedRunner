@@ -16,6 +16,10 @@ namespace RedRunner.UI
         [SerializeField]
         protected Button ExitButton = null;
 
+        [Header("Xbox")]
+        [SerializeField]
+        private Text m_GamertagText = null;
+
         private void Start()
         {
             PlayButton.SetButtonAction(() =>
@@ -33,10 +37,52 @@ namespace RedRunner.UI
             {
                 GameManager.Singleton.ExitGame();
             });
+
+#if MICROSOFT_GDK_SUPPORT
+            if (XboxManager.Instance != null)
+            {
+                XboxManager.Instance.UserSignedIn += UpdateGamertagDisplay;
+                if (XboxManager.Instance.IsSignedIn)
+                {
+                    UpdateGamertagDisplay();
+                }
+            }
+#endif
         }
+
+#if MICROSOFT_GDK_SUPPORT
+        private void UpdateGamertagDisplay()
+        {
+            if (m_GamertagText != null && XboxManager.Instance != null)
+            {
+                m_GamertagText.text = XboxManager.Instance.GamerTag;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (XboxManager.Instance != null)
+            {
+                XboxManager.Instance.UserSignedIn -= UpdateGamertagDisplay;
+            }
+        }
+#endif
+
         public override void UpdateScreenStatus(bool open)
         {
             base.UpdateScreenStatus(open);
+
+#if MICROSOFT_GDK_SUPPORT
+            // Refresh gamertag when screen opens (in case sign-in completed while on another screen)
+            if (open)
+            {
+                UpdateGamertagDisplay();
+            }
+            else if (m_GamertagText != null)
+            {
+                m_GamertagText.text = "";
+            }
+#endif
         }
     }
 }
