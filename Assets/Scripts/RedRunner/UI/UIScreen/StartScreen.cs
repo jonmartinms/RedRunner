@@ -39,18 +39,28 @@ namespace RedRunner.UI
             });
 
 #if MICROSOFT_GDK_SUPPORT
+            // Subscribe to sign-in event (may fire after screen is already visible)
+            SubscribeToSignIn();
+#endif
+        }
+
+#if MICROSOFT_GDK_SUPPORT
+        private bool m_Subscribed;
+
+        private void SubscribeToSignIn()
+        {
+            if (m_Subscribed) return;
             if (XboxManager.Instance != null)
             {
                 XboxManager.Instance.UserSignedIn += UpdateGamertagDisplay;
+                m_Subscribed = true;
                 if (XboxManager.Instance.IsSignedIn)
                 {
                     UpdateGamertagDisplay();
                 }
             }
-#endif
         }
 
-#if MICROSOFT_GDK_SUPPORT
         private void UpdateGamertagDisplay()
         {
             if (m_GamertagText != null && XboxManager.Instance != null)
@@ -73,9 +83,10 @@ namespace RedRunner.UI
             base.UpdateScreenStatus(open);
 
 #if MICROSOFT_GDK_SUPPORT
-            // Refresh gamertag when screen opens (in case sign-in completed while on another screen)
             if (open)
             {
+                // Retry subscription in case XboxManager wasn't ready during Start()
+                SubscribeToSignIn();
                 UpdateGamertagDisplay();
             }
             else if (m_GamertagText != null)
