@@ -17,7 +17,7 @@ namespace RedRunner
     public sealed class XboxStatsManager : MonoBehaviour
     {
         private const string EVENT_RUN_COMPLETED = "RunCompleted";
-        private const string LEADERBOARD_NAME = "BestDistance";
+        private const string LEADERBOARD_NAME = "TotalWins";
         private const string STAT_NAME = "BestDistance";
         private const int LEADERBOARD_PAGE_SIZE = 25;
 
@@ -67,6 +67,14 @@ namespace RedRunner
 
         private void HandleScoreChanged(float newScore, float highScore, float lastScore)
         {
+            // Activate tracking on first score increase (handles first run where
+            // Reset() hasn't been called yet — StartScreen calls StartGame directly)
+            if (!m_IsRunning && newScore > 0f && newScore > lastScore)
+            {
+                m_IsRunning = true;
+                m_CurrentRunMaxScore = 0f;
+            }
+
             if (!m_IsRunning) return;
 
             // Track the maximum score this run
@@ -76,8 +84,8 @@ namespace RedRunner
             }
 
             // Detect death: DeathCrt sets m_LastScore = m_Score then fires OnScoreChanged,
-            // so newScore == lastScore on death (during gameplay newScore > lastScore)
-            if (newScore <= lastScore && newScore > 0f)
+            // so newScore == lastScore on death (during gameplay newScore increases past lastScore)
+            if (newScore == lastScore && newScore > 0f)
             {
                 m_IsRunning = false;
                 SubmitRunScore(m_CurrentRunMaxScore);

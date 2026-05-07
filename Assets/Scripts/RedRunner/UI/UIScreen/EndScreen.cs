@@ -43,6 +43,14 @@ namespace RedRunner.UI
             {
                 RequestLeaderboard();
             }
+            else
+            {
+                // Hide leaderboard text when screen closes
+                if (m_LeaderboardTitle != null) m_LeaderboardTitle.text = "";
+                SetEntryText(m_LeaderboardEntry1, "");
+                SetEntryText(m_LeaderboardEntry2, "");
+                SetEntryText(m_LeaderboardEntry3, "");
+            }
         }
 
         private void RequestLeaderboard()
