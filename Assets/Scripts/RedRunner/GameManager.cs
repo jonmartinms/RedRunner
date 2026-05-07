@@ -230,6 +230,7 @@ namespace RedRunner
         {
             m_AudioEnabled = active;
             AudioListener.volume = active ? 1f : 0f;
+            SaveGame.Save<bool>("audioEnabled", active);
             if (OnAudioEnabled != null)
             {
                 OnAudioEnabled(active);

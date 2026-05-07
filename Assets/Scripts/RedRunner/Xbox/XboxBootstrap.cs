@@ -43,7 +43,7 @@ namespace RedRunner
             }
 
             // Initialize cloud saves after sign-in completes
-            XboxManager.Instance.UserSignedIn += _ =>
+            XboxManager.Instance.UserSignedIn += () =>
             {
                 XboxCloudSaveManager.Instance.Initialize();
             };
